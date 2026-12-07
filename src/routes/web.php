@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PermohonanController;
@@ -22,10 +23,19 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('permohonan')
         ->name('permohonan.show');
 
+    Route::get('/berkas/{berkas}', [BerkasController::class, 'show'])
+        ->whereNumber('berkas')
+        ->name('berkas.show');
+
     Route::middleware('role:warga')->group(function () {
         Route::resource('permohonan', PermohonanController::class)
             ->parameters(['permohonan' => 'permohonan'])
             ->except('show');
+
+        Route::post('/permohonan/{permohonan}/berkas', [BerkasController::class, 'store'])
+            ->name('berkas.store');
+        Route::post('/permohonan/{permohonan}/ajukan', [PermohonanController::class, 'ajukan'])
+            ->name('permohonan.ajukan');
     });
 
     Route::middleware('role:petugas')->prefix('petugas')->name('petugas.')->group(function () {

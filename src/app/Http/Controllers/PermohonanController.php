@@ -66,7 +66,7 @@ class PermohonanController extends Controller
     {
         Gate::authorize('view', $permohonan);
 
-        $permohonan->load('layanan', 'riwayat.user');
+        $permohonan->load('layanan.persyaratan', 'berkas', 'riwayat.user');
 
         return view('permohonan.show', compact('permohonan'));
     }
@@ -98,5 +98,26 @@ class PermohonanController extends Controller
         $permohonan->delete();
 
         return redirect()->route('permohonan.index')->with('ok', 'Draft dihapus.');
+    }
+        public function ajukan(Request $request, Permohonan $permohonan)
+    {
+        Gate::authorize('update', $permohonan);
+
+        $wajib = $permohonan->layanan->persyaratan()->where('wajib', true)->pluck('id');
+        $siap = $permohonan->berkas()->where('status', '!=', 'tidak_valid')->pluck('persyaratan_id');
+
+        if ($wajib->diff($siap)->isNotEmpty()) {
+            return back()->withErrors(['berkas' => 'Lengkapi atau ganti berkas wajib terlebih dahulu.']);
+        }
+
+        DB::transaction(function () use ($request, $permohonan) {
+            $permohonan->forceFill(['status' => 'diajukan'])->save();
+            $permohonan->riwayat()->create([
+                'user_id' => $request->user()->id,
+                'status' => 'diajukan',
+            ]);
+        });
+
+        return redirect()->route('permohonan.show', $permohonan)->with('ok', 'Permohonan diajukan.');
     }
 }
