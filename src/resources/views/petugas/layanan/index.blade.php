@@ -31,6 +31,7 @@
                     <td class="p-3">{{ $item->nama }}</td>
                     <td class="p-3">{{ $item->aktif ? 'Aktif' : 'Nonaktif' }}</td>
                     <td class="p-3 flex gap-3">
+                        <a href="{{ route('petugas.layanan.persyaratan.index', $item) }}" class="text-green-800 underline">Syarat</a>
                         <a href="{{ route('petugas.layanan.edit', $item) }}" class="text-blue-700 underline">Ubah</a>
                         <form method="POST" action="{{ route('petugas.layanan.destroy', $item) }}"
                               onsubmit="return confirm('Hapus layanan ini?')">

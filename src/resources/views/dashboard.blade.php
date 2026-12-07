@@ -6,4 +6,7 @@
 @if (auth()->user()->role === 'petugas')
     <a href="{{ route('petugas.layanan.index') }}" class="inline-block mt-4 text-blue-700 underline">Kelola Jenis Layanan</a>
 @endif
+@if (auth()->user()->role === 'warga')
+    <a href="{{ route('permohonan.index') }}" class="inline-block mt-4 text-blue-700 underline">Permohonan Saya</a>
+@endif
 @endsection

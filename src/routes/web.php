@@ -1,8 +1,10 @@
 <?php
 
-use App\Http\Controllers\LayananController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LayananController;
+use App\Http\Controllers\PermohonanController;
+use App\Http\Controllers\PersyaratanController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -16,10 +18,24 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    
+    Route::get('/permohonan/{permohonan}', [PermohonanController::class, 'show'])
+        ->whereNumber('permohonan')
+        ->name('permohonan.show');
+
+    Route::middleware('role:warga')->group(function () {
+        Route::resource('permohonan', PermohonanController::class)
+            ->parameters(['permohonan' => 'permohonan'])
+            ->except('show');
+    });
+
     Route::middleware('role:petugas')->prefix('petugas')->name('petugas.')->group(function () {
-    Route::resource('layanan', LayananController::class)
-        ->parameters(['layanan' => 'layanan'])
-        ->except('show');
+        Route::resource('layanan', LayananController::class)
+            ->parameters(['layanan' => 'layanan'])
+            ->except('show');
+
+        Route::resource('layanan.persyaratan', PersyaratanController::class)
+            ->parameters(['layanan' => 'layanan', 'persyaratan' => 'persyaratan'])
+            ->shallow()
+            ->except('show');
     });
 });
