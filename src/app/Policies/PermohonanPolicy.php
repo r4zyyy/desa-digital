@@ -27,4 +27,14 @@ class PermohonanPolicy
     {
         return $this->pemilik($user, $p) && $p->status === 'draft';
     }
+
+    public function verify(User $user, permohonan $p): bool
+        {
+            return $user->role === 'petugas' && $p->status === 'diajukan';
+        }
+        
+    public function download(User $user, Permohonan $p): bool
+    {
+        return $this->pemilik($user, $p) && $p->status === 'disetujui';
+    }
 }

@@ -48,10 +48,13 @@ class BerkasController extends Controller
         return back()->with('ok', 'Berkas diunggah.');
     }
 
-    public function show(Berkas $berkas)
+        public function show(Berkas $berkas)
     {
         Gate::authorize('view', $berkas->permohonan);
 
-        return Storage::disk('local')->download($berkas->path, $berkas->nama_asli);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download($berkas->path, $berkas->nama_asli);
     }
 }

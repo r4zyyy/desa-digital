@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<a href="{{ auth()->user()->role === 'warga' ? route('permohonan.index') : route('dashboard') }}" class="underline">&larr; Kembali</a>
+<a href="{{ auth()->user()->role === 'warga' ? route('permohonan.index') : route('petugas.permohonan.index') }}" class="underline">&larr; Kembali</a>
 
 @php($berkasMap = $permohonan->berkas->keyBy('persyaratan_id'))
 
@@ -73,7 +73,89 @@
         </form>
     @endcan
 </div>
+@can('verify', $permohonan)
+<div class="bg-white p-6 rounded shadow mt-4">
+    <h2 class="text-lg font-bold mb-3">Verifikasi</h2>
 
+    <form method="POST" action="{{ route('petugas.verifikasi', $permohonan) }}" class="space-y-4">
+        @csrf
+
+        @foreach ($permohonan->berkas as $b)
+            <div class="border rounded p-3 space-y-2">
+                <p class="font-semibold">{{ $b->persyaratan->nama }}</p>
+                <select name="berkas[{{ $b->id }}][status]" required class="border rounded p-2 w-full">
+                    @php($pilih = old("berkas.{$b->id}.status", in_array($b->status, ['valid', 'tidak_valid']) ? $b->status : ''))
+                    <option value="">Pilih hasil pemeriksaan</option>
+                    <option value="valid" @selected($pilih === 'valid')>Valid</option>
+                    <option value="tidak_valid" @selected($pilih === 'tidak_valid')>Tidak valid</option>
+                </select>
+                <input name="berkas[{{ $b->id }}][catatan]" maxlength="500"
+                       value="{{ old("berkas.{$b->id}.catatan", $b->catatan) }}"
+                       placeholder="Catatan berkas (opsional)" class="border rounded p-2 w-full">
+            </div>
+        @endforeach
+
+        <label class="block">Keputusan
+            <select name="keputusan" required class="w-full border rounded p-2">
+                <option value="">Pilih keputusan</option>
+                <option value="disetujui" @selected(old('keputusan') === 'disetujui')>Disetujui</option>
+                <option value="perlu_revisi" @selected(old('keputusan') === 'perlu_revisi')>Perlu revisi</option>
+                <option value="ditolak" @selected(old('keputusan') === 'ditolak')>Ditolak</option>
+            </select>
+        </label>
+
+        <label class="block">Catatan umum (wajib jika tidak disetujui)
+            <textarea name="catatan" maxlength="1000" class="w-full border rounded p-2">{{ old('catatan') }}</textarea>
+        </label>
+
+        <button class="bg-green-800 text-white rounded px-4 py-2">Simpan keputusan</button>
+    </form>
+</div>
+@endcan
+@can('download', $permohonan)
+    <div class="mt-4">
+        <a href="{{ route('surat.pdf', $permohonan) }}" class="inline-block bg-green-800 text-white rounded px-4 py-2">Unduh surat PDF (simulasi)</a>
+    </div>
+@endcan
+@can('verify', $permohonan)
+<div class="bg-white p-6 rounded shadow mt-4">
+    <h2 class="text-lg font-bold mb-3">Verifikasi</h2>
+
+    <form method="POST" action="{{ route('petugas.verifikasi', $permohonan) }}" class="space-y-4">
+        @csrf
+
+        @foreach ($permohonan->berkas as $b)
+            <div class="border rounded p-3 space-y-2">
+                <p class="font-semibold">{{ $b->persyaratan->nama }}</p>
+                <select name="berkas[{{ $b->id }}][status]" required class="border rounded p-2 w-full">
+                    @php($pilih = old("berkas.{$b->id}.status", in_array($b->status, ['valid', 'tidak_valid']) ? $b->status : ''))
+                    <option value="">Pilih hasil pemeriksaan</option>
+                    <option value="valid" @selected($pilih === 'valid')>Valid</option>
+                    <option value="tidak_valid" @selected($pilih === 'tidak_valid')>Tidak valid</option>
+                </select>
+                <input name="berkas[{{ $b->id }}][catatan]" maxlength="500"
+                       value="{{ old("berkas.{$b->id}.catatan", $b->catatan) }}"
+                       placeholder="Catatan berkas (opsional)" class="border rounded p-2 w-full">
+            </div>
+        @endforeach
+
+        <label class="block">Keputusan
+            <select name="keputusan" required class="w-full border rounded p-2">
+                <option value="">Pilih keputusan</option>
+                <option value="disetujui" @selected(old('keputusan') === 'disetujui')>Disetujui</option>
+                <option value="perlu_revisi" @selected(old('keputusan') === 'perlu_revisi')>Perlu revisi</option>
+                <option value="ditolak" @selected(old('keputusan') === 'ditolak')>Ditolak</option>
+            </select>
+        </label>
+
+        <label class="block">Catatan umum (wajib jika tidak disetujui)
+            <textarea name="catatan" maxlength="1000" class="w-full border rounded p-2">{{ old('catatan') }}</textarea>
+        </label>
+
+        <button class="bg-green-800 text-white rounded px-4 py-2">Simpan keputusan</button>
+    </form>
+</div>
+@endcan
 <div class="bg-white p-6 rounded shadow mt-4">
     <h2 class="text-lg font-bold mb-2">Riwayat status</h2>
     <ul class="space-y-1">

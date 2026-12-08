@@ -6,7 +6,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PermohonanController;
 use App\Http\Controllers\PersyaratanController;
+use App\Http\Controllers\VerifikasiController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SuratController;
 
 Route::redirect('/', '/dashboard');
 
@@ -37,6 +39,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/permohonan/{permohonan}/ajukan', [PermohonanController::class, 'ajukan'])
             ->name('permohonan.ajukan');
     });
+    Route::get('/permohonan/{permohonan}/pdf', [SuratController::class, 'download'])
+            ->whereNumber('permohonan')
+            ->name('surat.pdf');
 
     Route::middleware('role:petugas')->prefix('petugas')->name('petugas.')->group(function () {
         Route::resource('layanan', LayananController::class)
@@ -47,5 +52,11 @@ Route::middleware('auth')->group(function () {
             ->parameters(['layanan' => 'layanan', 'persyaratan' => 'persyaratan'])
             ->shallow()
             ->except('show');
+
+        Route::get('/permohonan', [VerifikasiController::class, 'index'])
+            ->name('permohonan.index');
+        Route::post('/permohonan/{permohonan}/verifikasi', [VerifikasiController::class, 'store'])
+            ->whereNumber('permohonan')
+            ->name('verifikasi');
     });
 });
