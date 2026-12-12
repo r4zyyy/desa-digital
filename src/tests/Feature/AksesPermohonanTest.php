@@ -15,6 +15,11 @@ class AksesPermohonanTest extends TestCase
 {
     use RefreshDatabase;
 
+        protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
     private function buatUser(string $role): User
     {
         return User::factory()->create(['role' => $role]);
